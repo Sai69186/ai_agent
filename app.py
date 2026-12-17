@@ -7,6 +7,7 @@ import streamlit as st
 import agent
 import tools
 from db import query_one
+import traceback
 
 st.title("ShopAssist")
 st.caption("Enter a ticket ID like T00042 to resolve it, or just chat. "
@@ -57,7 +58,13 @@ if text := st.chat_input("Ticket ID or message"):
                 reply = handle_ticket(text.upper()) #converting if t is there in text we convert it to T
             else:
                 reply = st.session_state.session.send(text)
-        except Exception as e:  # e.g. missing API key
-            reply = f"Something went wrong: {e}"
+        except Exception as error:
+            error_details = traceback.format_exc()
+            print("CHATBOT ERROR:")
+            print(error_details)
+            reply = (
+        f"Something went wrong: {type(error).__name__}: {error}\n\n"
+        "Check Streamlit Cloud logs for technical details."
+    )
     st.session_state.shown.append({"role": "assistant", "content": reply})
     st.rerun()
